@@ -6,7 +6,7 @@
 
 <p align="center"><strong>Find the fault. Cut through the noise.</strong></p>
 
-Panyx is an early-stage Go CLI project aiming to make panic logs and stack traces easier to inspect. The command-line application is currently a scaffold; log parsing and analysis are not implemented yet.
+Panyx is an early-stage Go CLI project aiming to make panic logs and stack traces easier to inspect. The CLI provides help and validates `analyze` arguments, but log parsing and analysis are not implemented yet.
 
 ## Design goals
 
@@ -35,7 +35,10 @@ mkdir -p dist
 go build -o dist/panyx ./cmd/panyx
 ```
 
-The current scaffold can be run with `./dist/panyx`; panic-log analysis is not available yet.
+Run `./dist/panyx` for help. The `analyze` command reports that analysis is not implemented yet and does not read its input.
+
+Output uses ANSI colors by default, including when redirected. Set `NO_COLOR`
+to a nonempty value to disable them.
 
 ## Development
 
@@ -43,6 +46,7 @@ Use the Go toolchain directly; Make is only a convenience:
 
 | Make target | Native command |
 | --- | --- |
+| `make run` | `go run ./cmd/panyx` |
 | `make build` | `mkdir -p dist && go build -o dist/panyx ./cmd/panyx` |
 | `make test` | `go test ./...` |
 | `make lint` | `go vet ./...` |
@@ -58,7 +62,7 @@ go vet ./...
 
 ## Contributing
 
-Contributions and issue reports are welcome. Before starting a larger change, check the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
+Contributions and issue reports are welcome. See the [contribution guide](CONTRIBUTION.md) to get started.
 
 ## License
 

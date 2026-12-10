@@ -1,7 +1,11 @@
 package main
 
-import "fmt"
+import (
+	"os"
+
+	"github.com/JacobBananalDev/panyx/internal/cli"
+)
 
 func main() {
-	fmt.Println("Hello, Panyx!")
+	os.Exit(cli.Run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
