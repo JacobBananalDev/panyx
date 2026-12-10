@@ -23,6 +23,18 @@ test:
 lint:
 	$(GO) vet ./...
 
+# Download the project's modules, including pinned development tools.
+.PHONY: setup tools
+setup: tools
+
+tools:
+	$(GO) mod download
+
+# Run the pinned Go security analyzer without relying on PATH or local hooks.
+.PHONY: security
+security:
+	$(GO) tool gosec ./...
+
 # Format the Panyx project
 .PHONY: fmt
 fmt:
