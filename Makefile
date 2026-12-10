@@ -2,6 +2,11 @@ GO ?= go
 BIN_DIR ?= dist
 BINARY := $(BIN_DIR)/panyx
 
+# Run the Panyx
+.PHONY: run
+run:
+	$(GO) run ./cmd/panyx
+
 # Build the Panyx binary
 .PHONY: build
 build:
