@@ -1,0 +1,11 @@
+panic: example panic
+
+goroutine 1 [running]:
+main.main()
+	/workspace/example/main.go:10 +0x25
+
+goroutine 7 [chan receive]:
+example.com/panyx/worker.run()
+	/workspace/example/worker.go:24 +0x17
+created by main.main in goroutine 1
+	/workspace/example/main.go:8 +0x18
