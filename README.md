@@ -6,7 +6,7 @@
 
 <p align="center"><strong>Find the fault. Cut through the noise.</strong></p>
 
-Panyx is an early-stage Go CLI project aiming to make panic logs and stack traces easier to inspect. The CLI provides help and validates `analyze` arguments, but log parsing and analysis are not implemented yet.
+Panyx is a lightweight Go CLI for inspecting panic logs and stack traces locally. The `analyze` command summarizes the panic message, goroutines, and stack frames, and identifies a likely application-frame candidate when possible. Its classifications are heuristic and do not claim a definitive root cause.
 
 ## Design goals
 
@@ -35,10 +35,21 @@ mkdir -p dist
 go build -o dist/panyx ./cmd/panyx
 ```
 
-Run `./dist/panyx` for help. The `analyze` command reports that analysis is not implemented yet and does not read its input.
+Analyze a panic log from a file:
 
-Output uses ANSI colors by default, including when redirected. Set `NO_COLOR`
-to a nonempty value to disable them.
+```sh
+./dist/panyx analyze path/to/panic.log
+```
+
+Or read a log from stdin:
+
+```sh
+./dist/panyx analyze - < path/to/panic.log
+```
+
+Reports are plain text. Unknown frame classifications and missing information
+are shown without guessing. A nonempty `NO_COLOR` disables ANSI styling in help
+and error messages.
 
 ## Development
 

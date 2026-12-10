@@ -4,6 +4,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+
+	"github.com/JacobBananalDev/panyx/internal/analyzer"
+	"github.com/JacobBananalDev/panyx/internal/parser"
+	"github.com/JacobBananalDev/panyx/internal/report"
 )
 
 const (
@@ -25,8 +29,8 @@ const helpTemplate = `%s
 %s
 `
 
-// Run handles CLI arguments and returns a process exit code. stdin is reserved
-// for analysis, which is not yet implemented. A nonempty NO_COLOR disables ANSI styling.
+// Run handles CLI arguments and returns a process exit code. A nonempty
+// NO_COLOR disables ANSI styling in the help and error messages.
 func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	colorEnabled := os.Getenv("NO_COLOR") == ""
 	style := func(text, color string) string {
@@ -45,7 +49,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			usage,
 			style("panyx analyze <file>", commandColor),
 			style("panyx analyze -", commandColor),
-			style("Analysis is not implemented yet.", noticeColor),
+			style("Analysis is heuristic; it does not prove root cause.", noticeColor),
 		); err != nil {
 			fmt.Fprintf(stderr, "%s writing help: %v\n", errorPrefix, err)
 			return 1
@@ -60,18 +64,44 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "%s panyx analyze <file> (or - for stdin)\n", usage)
 		return 2
 	}
-	// Check file access now; input is not read until analysis is implemented.
-	if args[1] != "-" {
-		file, err := os.Open(args[1])
-		if err != nil {
-			fmt.Fprintf(stderr, "%s opening %q: %v\n", errorPrefix, args[1], err)
-			return 1
-		}
-		if err := file.Close(); err != nil {
-			fmt.Fprintf(stderr, "%s closing %q: %v\n", errorPrefix, args[1], err)
-			return 1
-		}
+	log, err := parseInput(args[1], stdin)
+	if err != nil {
+		fmt.Fprintf(stderr, "%s %v\n", errorPrefix, err)
+		return 1
 	}
-	fmt.Fprintf(stderr, "%s analysis is not implemented yet\n", errorPrefix)
-	return 1
+
+	analysis := analyzer.Analyze(*log)
+	if err := report.Write(stdout, analysis); err != nil {
+		fmt.Fprintf(stderr, "%s writing report: %v\n", errorPrefix, err)
+		return 1
+	}
+	return 0
+}
+
+func parseInput(path string, stdin io.Reader) (*parser.Log, error) {
+	if path == "-" {
+		if stdin == nil {
+			return nil, fmt.Errorf("reading stdin: no input reader")
+		}
+		log, err := parser.Parse(stdin)
+		if err != nil {
+			return nil, fmt.Errorf("reading stdin: %w", err)
+		}
+		return log, nil
+	}
+
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("opening %q: %w", path, err)
+	}
+
+	log, parseErr := parser.Parse(file)
+	closeErr := file.Close()
+	if parseErr != nil {
+		return nil, fmt.Errorf("reading %q: %w", path, parseErr)
+	}
+	if closeErr != nil {
+		return nil, fmt.Errorf("closing %q: %w", path, closeErr)
+	}
+	return log, nil
 }

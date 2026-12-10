@@ -14,4 +14,4 @@ File or stdin -> CLI -> Parser -> Analyzer -> Reporter -> stdout
 
 Keep parsing independent of the CLI and reporting. Use readers and writers to make tests independent of the filesystem. Analyze locally, with no network access required.
 
-Analysis is not implemented yet. Until the parser and analyzer are available, `analyze` reports this as an operational error; it does not read the input.
+The `analyze` command reads a file or stdin, then passes the parsed log through the analyzer and text reporter. Parsing and output errors are reported to stderr; reports are written to stdout. Frame classification and candidate locations are heuristic and do not claim a definitive root cause.

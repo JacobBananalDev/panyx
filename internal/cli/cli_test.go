@@ -22,7 +22,14 @@ func TestRunHelp(t *testing.T) {
 	if code != 0 {
 		t.Errorf("exit code = %d, want 0", code)
 	}
-	for _, want := range []string{"PANYX", "Find the fault. Cut through the noise.", "Usage:", "analyze <file>", "analyze -"} {
+	for _, want := range []string{
+		"PANYX",
+		"Find the fault. Cut through the noise.",
+		"Usage:",
+		"analyze <file>",
+		"analyze -",
+		"Analysis is heuristic; it does not prove root cause.",
+	} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Errorf("stdout = %q, want it to contain %q", stdout.String(), want)
 		}
@@ -59,7 +66,7 @@ func TestRunColor(t *testing.T) {
 					"\x1b[1;36mPANYX\x1b[0m",
 					"\x1b[35mFind the fault. Cut through the noise.\x1b[0m",
 					"\x1b[32mpanyx analyze <file>\x1b[0m",
-					"\x1b[33mAnalysis is not implemented yet.\x1b[0m",
+					"\x1b[33mAnalysis is heuristic; it does not prove root cause.\x1b[0m",
 				} {
 					if !strings.Contains(stdout.String(), want) {
 						t.Errorf("help missing styled text %q", want)
@@ -145,32 +152,109 @@ func TestRunMissingFile(t *testing.T) {
 	}
 }
 
-func TestRunAnalysisUnavailable(t *testing.T) {
+func TestRunAnalyzeFileAndStdin(t *testing.T) {
+	const input = "panic: runtime error: index out of range [2] with length 1\n" +
+		"goroutine 7 [running]:\n" +
+		"runtime.gopanic()\n" +
+		"\t/usr/local/go/src/runtime/panic.go:123 +0x1\n" +
+		"example.com/app.run()\n" +
+		"\t/workspace/app/run.go:42 +0x2\n"
+
 	path := filepath.Join(t.TempDir(), "panic.log")
-	if err := os.WriteFile(path, []byte("panic: example\n"), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(input), 0600); err != nil {
 		t.Fatal(err)
 	}
 
-	// Until analysis is implemented, neither input source should report success.
 	for _, tt := range []struct {
-		name  string
-		input string
+		name      string
+		inputPath string
+		stdin     string
 	}{
-		{"file", path},
-		{"stdin", "-"},
+		{name: "file", inputPath: path, stdin: "ignored stdin"},
+		{name: "stdin", inputPath: "-", stdin: input},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var stdout, stderr strings.Builder
-			code := Run([]string{"analyze", tt.input}, strings.NewReader("panic: example\n"), &stdout, &stderr)
-			if code != 1 {
-				t.Errorf("exit code = %d, want 1", code)
+			code := Run([]string{"analyze", tt.inputPath}, strings.NewReader(tt.stdin), &stdout, &stderr)
+			if code != 0 {
+				t.Fatalf("exit code = %d, want 0; stderr = %q", code, stderr.String())
 			}
-			if stdout.String() != "" {
-				t.Errorf("stdout = %q, want empty", stdout.String())
+			for _, want := range []string{
+				"Panic message: runtime error: index out of range [2] with length 1",
+				"Panic classification: index out of range (message pattern)",
+				"Likely failure location (heuristic candidate): example.com/app.run() at /workspace/app/run.go:42",
+				"Summary: 1 goroutine; 2 frames",
+			} {
+				if !strings.Contains(stdout.String(), want) {
+					t.Errorf("stdout = %q, want it to contain %q", stdout.String(), want)
+				}
 			}
-			if !strings.Contains(stderr.String(), "not implemented") {
-				t.Errorf("stderr = %q, want analysis unavailable message", stderr.String())
+			if strings.Contains(stdout.String(), "\x1b[") {
+				t.Errorf("stdout = %q, want report without ANSI styling", stdout.String())
+			}
+			if stderr.String() != "" {
+				t.Errorf("stderr = %q, want empty", stderr.String())
 			}
 		})
 	}
+}
+
+func TestRunAnalyzeMalformedInput(t *testing.T) {
+	var stdout, stderr strings.Builder
+	code := Run([]string{"analyze", "-"}, strings.NewReader("unstructured input\n"), &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("exit code = %d, want 0; stderr = %q", code, stderr.String())
+	}
+	for _, want := range []string{
+		"Panic message: (not found)",
+		"Panic classification: unclassified",
+		"Likely failure location: unavailable",
+		"Summary: 0 goroutines; 0 frames",
+	} {
+		if !strings.Contains(stdout.String(), want) {
+			t.Errorf("stdout = %q, want it to contain %q", stdout.String(), want)
+		}
+	}
+	if stderr.String() != "" {
+		t.Errorf("stderr = %q, want empty", stderr.String())
+	}
+}
+
+func TestRunAnalyzeInputReadError(t *testing.T) {
+	readErr := errors.New("read failed")
+	var stdout, stderr strings.Builder
+	code := Run([]string{"analyze", "-"}, errorReader{err: readErr}, &stdout, &stderr)
+	if code != 1 {
+		t.Errorf("exit code = %d, want 1", code)
+	}
+	if stdout.String() != "" {
+		t.Errorf("stdout = %q, want empty", stdout.String())
+	}
+	if !strings.Contains(stderr.String(), "read failed") {
+		t.Errorf("stderr = %q, want read error", stderr.String())
+	}
+}
+
+func TestRunAnalyzeReportWriteError(t *testing.T) {
+	var stderr strings.Builder
+	code := Run(
+		[]string{"analyze", "-"},
+		strings.NewReader("panic: example\n"),
+		failingWriter{},
+		&stderr,
+	)
+	if code != 1 {
+		t.Errorf("exit code = %d, want 1", code)
+	}
+	if !strings.Contains(stderr.String(), "write failed") {
+		t.Errorf("stderr = %q, want report write error", stderr.String())
+	}
+}
+
+type errorReader struct {
+	err error
+}
+
+func (r errorReader) Read([]byte) (int, error) {
+	return 0, r.err
 }
