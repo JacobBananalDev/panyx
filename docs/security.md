@@ -19,16 +19,21 @@ go test ./...
 go mod verify
 ```
 
-Run `make security` for the pinned Gosec source analysis. Gosec is declared as a
-Go tool in `go.mod`, separate from Panyx's runtime dependencies. Security tools
-and their versions should be pinned in the repository so local and automated
-checks use reproducible versions.
+Run `make security` for `go mod verify` and Gosec, `make vuln` for
+govulncheck, and `make secrets` for staged-change secret detection. The pinned
+Go tools are Gosec v2.30.0, Gitleaks v8.30.1, and govulncheck v1.11.0; they are
+declared in `go.mod` as tools, separate from Panyx's runtime dependencies.
+`make ci` runs the complete local validation set, including a working-tree
+secret scan.
+
+GNU Make is optional for native Go commands. Contributors who enable local Git
+hooks need Make because the hooks run the repository's Make targets.
 
 After the version-controlled hooks are available, install them in this clone
 with:
 
 ```sh
-git config --local core.hooksPath hooks
+git config --local core.hooksPath .hooks
 ```
 
 Hooks provide local feedback only. They are not an enforcement boundary and
@@ -39,13 +44,22 @@ untrusted pull request code.
 
 ## Tool responsibilities
 
-- **Gosec** checks Go source for common security issues.
-- **govulncheck** identifies known vulnerabilities reachable through Go
+- **Gosec** v2.30.0 checks Go source for common security issues.
+- **govulncheck** v1.11.0 identifies known vulnerabilities reachable through Go
   dependencies and application code.
-- **Gitleaks** detects secrets in staged changes and repository history. Use
-  synthetic values when testing detection.
-- **CodeQL** provides additional static analysis in GitHub Actions.
+- **Gitleaks** v8.30.1 detects staged secrets locally and scans the working tree
+  in CI. Use synthetic values when testing detection.
+- **CodeQL** v4.39.5 provides additional static analysis on trusted pushes to
+  `main` and on a schedule.
 - **Dependabot** proposes updates for Go modules and GitHub Actions dependencies.
+
+The CI workflow runs read-only validation for pull requests and the default
+branch, with build, vet, and test coverage on Linux, macOS, and Windows; race
+tests run on Linux. CodeQL analysis runs on trusted pushes to `main` and on a
+schedule, not on pull requests with a write-capable security-events token.
+GitHub Actions references are pinned to full commit SHAs; Dependabot checks Go
+modules and workflow actions weekly. Repository maintainers should require the
+CI checks before merging.
 
 Review findings before suppressing them. Keep any accepted exception narrow,
 local to the finding, and accompanied by its rationale.

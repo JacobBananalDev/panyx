@@ -6,8 +6,8 @@ For substantial changes, consider opening an issue to discuss the approach.
 
 ## Development
 
-Install Go 1.27.4 or newer and Git. GNU Make is optional; Docker and Guix are
-not required. Native Go commands remain available without Make.
+Install Go 1.27.5 or newer and Git. GNU Make is optional for native Go commands;
+contributors who enable local hooks need Make. Docker and Guix are not required.
 
 Make focused changes and add tests for new or changed behavior. Keep the command
 entry point thin and prefer the Go standard library. Check the active task
@@ -18,11 +18,12 @@ document and work on one task at a time.
 Install the repository's local hooks with:
 
 ```sh
-git config --local core.hooksPath hooks
+git config --local core.hooksPath .hooks
 ```
 
 Or use `make hooks` where Make is available. Run `make hooks-check` to verify
-the hook setup. On Windows, run Git commands and hooks from Git Bash.
+the hook setup. The hooks use Make targets. On Windows, install Make and run Git
+commands and hooks from Git Bash.
 
 Hooks provide local feedback for formatting, static analysis including Gosec,
 staged secrets, conflict markers, commit messages, tests, builds, and dependency
@@ -41,10 +42,15 @@ go test ./...
 go test -race ./...  # where supported
 ```
 
-With Make, `make check` runs the core checks and `make ci` runs the CI validation
-set. Run `make security` for security checks, including Gosec, or `make vuln`
-and `make secrets` for the corresponding focused checks. `make setup` prepares
-local development tools, including the pinned Gosec version.
+With Make, `make fmt-check` verifies formatting without modifying files;
+`make fmt` applies formatting. `make check` runs formatting validation, lint,
+tests, and build checks. Use `make security` for module integrity and Gosec,
+`make vuln` for govulncheck, and `make secrets` for staged changes. `make ci`
+runs the full CI validation set, including a working-tree secret scan.
+
+Run `make setup` to download the pinned development tools and install hooks in
+this clone. Make is not required for native Go build and test commands, but it
+is required when the local hooks are enabled.
 
 ## Logs and test data
 
