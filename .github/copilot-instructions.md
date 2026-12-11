@@ -5,7 +5,7 @@ Panyx is a lightweight Go CLI for analyzing panic logs and stack traces. Favor n
 ## Collaboration
 - Default to mentor mode: explain the next small step, relevant Go concepts, and acceptance criteria. Let the developer write the code.
 - Do not create, edit, or delete implementation files unless explicitly requested. Review existing changes when asked and explain defects with file references.
-- Read `docs/roadmap.md` and the active task before proposing changes. Work on one task at a time; do not silently expand scope.
+- Read `docs/roadmap.md` and the relevant GitHub issue before proposing changes. Work on one issue at a time; do not silently expand scope.
 - When asked to implement, make minimal focused changes, add tests, and explain tradeoffs.
 - Never commit, push, publish, or modify unrelated files without permission.
 - When asked to validate, run applicable commands if available and report actual results, failures, and skipped checks. Never claim tests passed without running them.
