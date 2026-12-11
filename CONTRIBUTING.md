@@ -2,7 +2,10 @@
 
 Contributions and issue reports are welcome. Before starting a larger change,
 check the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
-For substantial changes, consider opening an issue to discuss the approach.
+For bugs and feature requests, search or open a
+[GitHub issue](https://github.com/JacobBananalDev/panyx/issues) to discuss the
+scope. Accepted work may be organized into
+[release milestones](https://github.com/JacobBananalDev/panyx/milestones).
 
 ## Development
 
@@ -10,8 +13,8 @@ Install Go 1.27.5 or newer and Git. GNU Make is optional for native Go commands;
 contributors who enable local hooks need Make. Docker and Guix are not required.
 
 Make focused changes and add tests for new or changed behavior. Keep the command
-entry point thin and prefer the Go standard library. Check the active task
-document and work on one task at a time.
+entry point thin and prefer the Go standard library. Use the related GitHub
+issue to clarify scope and acceptance expectations.
 
 ## Git hooks
 
@@ -25,10 +28,11 @@ Or use `make hooks` where Make is available. Run `make hooks-check` to verify
 the hook setup. The hooks use Make targets. On Windows, install Make and run Git
 commands and hooks from Git Bash.
 
-Hooks provide local feedback for formatting, static analysis including Gosec,
-staged secrets, conflict markers, commit messages, tests, builds, and dependency
-vulnerabilities. They are not a security boundary and may be bypassed; CI runs
-the required validation independently.
+The `pre-commit` hook checks formatting, static analysis including Gosec, staged
+secrets, and conflict markers. `commit-msg` enforces Conventional Commits,
+`post-commit` prints a non-blocking reminder, and `pre-push` runs CI checks,
+including tests, a build, and vulnerability scanning. Hooks provide local
+feedback and may be bypassed; CI runs the required validation independently.
 
 ## Validation
 

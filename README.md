@@ -73,7 +73,13 @@ go vet ./...
 
 ## Contributing
 
-Contributions and issue reports are welcome. See the [contribution guide](CONTRIBUTING.md) to get started.
+Contributions and issue reports are welcome. Browse or open a
+[GitHub issue](https://github.com/JacobBananalDev/panyx/issues) for bugs and
+feature requests; planned release work is organized in
+[milestones](https://github.com/JacobBananalDev/panyx/milestones). See the
+[contribution guide](CONTRIBUTING.md) to get started.
+
+For private vulnerability reports, see [SECURITY.md](SECURITY.md).
 
 ## License
 
