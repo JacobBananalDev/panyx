@@ -1,0 +1,4 @@
+#!/bin/sh
+
+printf 'Commit created. Run `make ci` before pushing.\n'
+exit 0

@@ -10,7 +10,7 @@ Panyx analyzes Go panic logs locally and presents readable stack summaries. It c
 - [ ] [003 — CLI](tasks/003-cli.md)
 - [ ] [004 — Parser](tasks/004-parser.md)
 - [ ] [005 — Analysis and reporting](tasks/005-analysis-reporting.md)
-- [ ] [006 — Testing and CI](tasks/006-testing-ci.md)
+- [ ] [006 — Testing, CI/CD, and Repository Security](tasks/006-testing-ci.md)
 - [ ] [007 — Documentation and release](tasks/007-release.md)
 
 ## Later releases

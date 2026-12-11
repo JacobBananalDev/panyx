@@ -18,7 +18,7 @@ See the [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md) for 
 
 ## Requirements
 
-- Go 1.27.4 or newer
+- Go 1.27.5 or newer
 - GNU Make is optional; the native Go commands below work without it.
 
 Panyx does not require Docker, Guix, or YSH.
@@ -73,7 +73,7 @@ go vet ./...
 
 ## Contributing
 
-Contributions and issue reports are welcome. See the [contribution guide](CONTRIBUTION.md) to get started.
+Contributions and issue reports are welcome. See the [contribution guide](CONTRIBUTING.md) to get started.
 
 ## License
 

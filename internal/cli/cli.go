@@ -90,7 +90,7 @@ func parseInput(path string, stdin io.Reader) (*parser.Log, error) {
 		return log, nil
 	}
 
-	file, err := os.Open(path)
+	file, err := os.Open(path) // #nosec G304 -- The CLI intentionally opens the path selected by its local user.
 	if err != nil {
 		return nil, fmt.Errorf("opening %q: %w", path, err)
 	}

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+	printf 'Usage: commit-msg <commit-message-file>\n' >&2
+	exit 1
+fi
+
+header=$(sed -n '1p' "$1")
+if printf '%s\n' "$header" | grep -Eq '^[a-z][a-z0-9-]*(\([[:alnum:]./_-]+\))?!?: .+'; then
+	exit 0
+fi
+
+printf 'Invalid commit message: %s\n' "$header" >&2
+printf 'Use Conventional Commits, for example: feat(parser): preserve unknown frames\n' >&2
+exit 1
